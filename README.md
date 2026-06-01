@@ -25,6 +25,7 @@ A production-ready, full-stack task management application engineered with expli
 
 ## 📂 Repository File Blueprint
 
+```text
 task-manager/
 ├── server/                  # Protected Backend Core
 │   ├── models/              # Database schema data blueprints
@@ -38,6 +39,7 @@ task-manager/
 │   │   ├── App.jsx          # Stateful session flow initialization
 │   │   └── index.css        # Tailwind v4 master compilation stylesheet
 │   └── vite.config.js       # Bundler parameters
+```
 
 ---
 
