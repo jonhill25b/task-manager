@@ -2,26 +2,38 @@ const router = require('express').Router();
 const User = require('../models/user');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
+const { z } = require('zod');
 
-// ==========================================
-// ROUTE: REGISTER NEW USER
+const registerSchema = z.object({
+  username: z.string().min(3, 'Username must be at least 3 characters'),
+  email: z.string().email('Invalid email address'),
+  password: z.string().min(6, 'Password must be at least 6 characters'),
+});
+
+const loginSchema = z.object({
+  email: z.string().email('Invalid email address'),
+  password: z.string().min(1, 'Password is required'),
+});
+
 // POST /api/auth/register
-// ==========================================
 router.post('/register', async (req, res) => {
   try {
-    const { username, email, password } = req.body;
+    const body = registerSchema.safeParse(req.body);
+    if (!body.success) {
+      return res.status(400).json({ message: body.error.issues[0].message });
+    }
 
-    // Check if user already exists
+    const { username, email, password } = body.data;
+
     let userExists = await User.findOne({ email });
     if (userExists) {
       return res.status(400).json({ message: 'User with this email already exists.' });
     }
 
-    // Hash the password (Security frontline)
-    const salt = await bcrypt.genSalt(10);
+    const saltRounds = parseInt(process.env.BCRYPT_SALT_ROUNDS || '10', 10);
+    const salt = await bcrypt.genSalt(saltRounds);
     const hashedPassword = await bcrypt.hash(password, salt);
 
-    // Save to MongoDB Atlas
     const newUser = new User({
       username,
       email,
@@ -36,34 +48,33 @@ router.post('/register', async (req, res) => {
   }
 });
 
-// ==========================================
-// ROUTE: LOGIN USER
 // POST /api/auth/login
-// ==========================================
 router.post('/login', async (req, res) => {
   try {
-    const { email, password } = req.body;
+    const body = loginSchema.safeParse(req.body);
+    if (!body.success) {
+      return res.status(400).json({ message: body.error.issues[0].message });
+    }
 
-    // Check if user exists
+    const { email, password } = body.data;
+
     const user = await User.findOne({ email });
     if (!user) {
       return res.status(400).json({ message: 'Invalid email or password.' });
     }
 
-    // Compare submitted password against hashed database password
     const isMatch = await bcrypt.compare(password, user.password);
     if (!isMatch) {
       return res.status(400).json({ message: 'Invalid email or password.' });
     }
 
-    // Issue Secure JSON Web Token (Expires in 2 hours)
+    const expiresIn = process.env.JWT_EXPIRES_IN || '2h';
     const token = jwt.sign(
       { id: user._id, username: user.username },
       process.env.JWT_SECRET,
-      { expiresIn: '2h' }
+      { expiresIn }
     );
 
-    // Send back token and user metadata (excluding password)
     res.json({
       token,
       user: {
