@@ -19,7 +19,7 @@ export default function Login() {
 
     try {
       // Send credentials to my Node API
-      const response = await axios.post('https://task-manager-xmq4.onrender.com/api/auth/login', {
+      const response = await axios.post(`${import.meta.env.VITE_API_URL}/auth/login`, {
         email,
         password
       });

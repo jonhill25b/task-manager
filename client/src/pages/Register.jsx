@@ -19,7 +19,7 @@ export default function Register() {
     setLoading(true);
 
     try {
-      await axios.post('https://task-manager-xmq4.onrender.com/api/auth/register', {
+      await axios.post(`${import.meta.env.VITE_API_URL}/auth/register`, {
         username,
         email,
         password

@@ -11,7 +11,7 @@ export default function Dashboard() {
 
   // Setup our axios network instance with the secure Authorization header
   const api = axios.create({
-    baseURL: 'https://task-manager-xmq4.onrender.com/api',
+    baseURL: import.meta.env.VITE_API_URL || 'https://task-manager-xmq4.onrender.com/api',
     headers: { Authorization: `Bearer ${token}` }
   });
 
