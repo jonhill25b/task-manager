@@ -18,7 +18,8 @@ router.post('/register', async (req, res) => {
     }
 
     // Hash the password (Security frontline)
-    const salt = await bcrypt.genSalt(10);
+    const saltRounds = parseInt(process.env.BCRYPT_SALT_ROUNDS || '10', 10);
+    const salt = await bcrypt.genSalt(saltRounds);
     const hashedPassword = await bcrypt.hash(password, salt);
 
     // Save to MongoDB Atlas
@@ -56,11 +57,11 @@ router.post('/login', async (req, res) => {
       return res.status(400).json({ message: 'Invalid email or password.' });
     }
 
-    // Issue Secure JSON Web Token (Expires in 2 hours)
+    const expiresIn = process.env.JWT_EXPIRES_IN || '2h';
     const token = jwt.sign(
       { id: user._id, username: user.username },
       process.env.JWT_SECRET,
-      { expiresIn: '2h' }
+      { expiresIn }
     );
 
     // Send back token and user metadata (excluding password)

@@ -8,7 +8,8 @@ dotenv.config();
 const app = express();
 
 // Middleware
-app.use(cors());
+const corsOrigin = process.env.CLIENT_URL || '*';
+app.use(cors({ origin: corsOrigin }));
 app.use(express.json());
 
 // Database Connection
